@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,user-scalable=no"/>
+<meta name="theme-color" content="#1B2A4A"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="ISLT"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<link rel="icon" type="image/png" href="icon-192.png"/>
+<title>ISLT — Institute of Strategic Leadership Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js"></script>
+<style>
+:root{--navy:#1B2A4A;--navy-light:#2C3E66;--navy-dark:#0F1A30;--gold:#C5A55A;--gold-light:#D4B96A;--gold-dim:#A08840;--bg:#FFF;--bg-off:#F7F7F5;--bg-warm:#FAF8F5;--border:#E5E0D8;--border-light:#EDE9E3;--text:#1B2A4A;--text-sec:#5A6478;--text-muted:#8B93A4;--danger:#C45040;--radius:14px;--shadow-sm:0 1px 3px rgba(27,42,74,.06);--shadow-md:0 4px 16px rgba(27,42,74,.08);--shadow-lg:0 8px 32px rgba(27,42,74,.12);--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',-apple-system,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit;user-select:text}
+.app{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;padding-top:calc(12px + var(--safe-top));background:var(--navy);color:#fff;z-index:100;min-height:56px;flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.menu-btn{width:36px;height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:8px}
+.menu-btn:active{background:rgba(255,255,255,.1)}
+.menu-btn span{display:block;width:20px;height:2px;background:#fff;border-radius:2px}
+.topbar-logo{width:32px;height:32px;border-radius:6px;object-fit:contain}
+.topbar-title{font-weight:600;font-size:16px}
+.topbar-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--navy-dark)}
+.sidebar-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;opacity:0;visibility:hidden;transition:all .3s}
+.sidebar-overlay.open{opacity:1;visibility:visible}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:80vw;background:var(--bg);z-index:210;transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+.sidebar.open{transform:translateX(0)}
+.sidebar-header{padding:28px 22px 20px;padding-top:calc(28px + var(--safe-top));background:var(--navy);color:#fff}
+.sidebar-header .brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sidebar-header .logo-circle{width:44px;height:44px;border-radius:10px;object-fit:contain}
+.sidebar-header .brand-text .name{font-family:'Playfair Display',serif;font-weight:600;font-size:18px}
+.sidebar-header .brand-text .sub{font-size:11px;opacity:.7;letter-spacing:.8px;text-transform:uppercase}
+.sidebar-user{padding:12px 14px;background:rgba(255,255,255,.08);border-radius:10px;display:flex;align-items:center;gap:10px}
+.sidebar-user .avatar{width:36px;height:36px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--navy-dark);flex-shrink:0}
+.sidebar-user .uname{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user .urole{font-size:11px;opacity:.6}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-section-label{padding:14px 22px 6px;font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+.nav-item{display:flex;align-items:center;gap:14px;padding:13px 22px;font-size:14px;font-weight:500;color:var(--text-sec);width:100%;text-align:left;border-left:3px solid transparent}
+.nav-item:active{background:var(--bg-off)}
+.nav-item.active{color:var(--navy);background:var(--bg-warm);border-left-color:var(--gold);font-weight:600}
+.nav-item svg{flex-shrink:0;opacity:.6}
+.nav-item.active svg{opacity:1;color:var(--gold)}
+.sidebar-footer{padding:16px 22px;border-top:1px solid var(--border)}
+.nav-item.logout{color:var(--danger)}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--bg-off)}
+.kc-screen{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--navy);color:#fff;padding:40px 28px;padding-top:calc(40px + var(--safe-top));padding-bottom:calc(40px + var(--safe-bottom));text-align:center}
+.kc-screen .kc-logo{width:110px;height:110px;border-radius:24px;object-fit:contain;margin-bottom:20px;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.kc-screen h1{font-family:'Playfair Display',serif;font-weight:600;font-size:26px;line-height:1.2;margin-bottom:6px}
+.kc-screen .kc-sub{font-size:14px;opacity:.7;margin-bottom:36px}
+.kc-btn{width:100%;max-width:360px;display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 24px;background:#fff;color:var(--navy);border-radius:14px;font-size:16px;font-weight:600;transition:transform .1s;box-shadow:0 6px 20px rgba(0,0,0,.2);text-decoration:none}
+.kc-btn:active{transform:scale(.97)}
+.kc-error{margin-top:16px;padding:12px 16px;background:rgba(196,80,64,.2);border:1px solid rgba(196,80,64,.4);border-radius:10px;color:#F5B5A3;font-size:13px;max-width:360px;display:none}
+.kc-error.show{display:block}
+.kc-footer{margin-top:40px;font-size:12px;opacity:.4}
+.landing{min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+.tv-section{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex-shrink:0;max-height:280px}
+.tv-section video{width:100%;height:100%;object-fit:cover}
+.tv-live-badge{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;padding:5px 12px;background:rgba(196,50,40,.9);border-radius:6px;font-size:11px;font-weight:700;color:#fff;letter-spacing:1.2px;text-transform:uppercase;z-index:2}
+.tv-live-badge .dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.tv-overlay{position:absolute;bottom:0;left:0;right:0;padding:20px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;z-index:2}
+.tv-overlay h3{font-family:'Playfair Display',serif;font-size:18px;font-weight:500}
+.tv-overlay p{font-size:12px;opacity:.8;margin-top:2px}
+.landing-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:28px 24px 40px;padding-bottom:calc(40px + var(--safe-bottom))}
+.landing-logo-area{text-align:center;margin-bottom:24px}
+.landing-logo{width:72px;height:72px;border-radius:16px;object-fit:contain;margin:0 auto 12px;box-shadow:var(--shadow-md)}
+.landing-title{font-family:'Playfair Display',serif;font-weight:600;font-size:20px;color:var(--navy);line-height:1.2}
+.landing-subtitle{font-size:13px;color:var(--text-sec);margin-top:4px}
+.mentee-box{width:100%;max-width:380px}
+.field-label{display:block;font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--navy);margin-bottom:8px}
+.code-input{width:100%;padding:15px 16px;background:var(--bg-off);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-size:16px;font-weight:500;letter-spacing:1px;outline:none;transition:border-color .2s}
+.code-input:focus{border-color:var(--navy);background:#fff}
+.code-input::placeholder{color:var(--text-muted);font-weight:400;letter-spacing:.5px}
+.login-btn{width:100%;margin-top:14px;padding:15px;background:var(--navy);color:#fff;border-radius:12px;font-weight:600;font-size:15px;transition:transform .1s;box-shadow:0 4px 14px rgba(27,42,74,.2)}
+.login-btn:active{transform:scale(.98)}
+.login-btn:disabled{opacity:.5}
+.login-error{margin-top:12px;padding:12px 14px;background:#FEF2F1;border:1px solid #F5D0CC;border-radius:10px;color:var(--danger);font-size:13px;display:none}
+.login-error.show{display:block}
+.login-help{text-align:center;margin-top:18px;font-size:12px;color:var(--text-muted)}
+.page-header{padding:22px 20px 18px;background:var(--bg);border-bottom:1px solid var(--border-light)}
+.page-header h2{font-family:'Playfair Display',serif;font-weight:600;font-size:24px;color:var(--navy)}
+.page-header .count{font-size:13px;color:var(--text-muted);margin-top:2px}
+.classes-list{padding:16px;padding-bottom:calc(16px + var(--safe-bottom))}
+.class-card{background:#fff;border:1px solid var(--border-light);border-radius:var(--radius);padding:20px;margin-bottom:12px;display:flex;align-items:flex-start;gap:16px;cursor:pointer;width:100%;text-align:left;box-shadow:var(--shadow-sm);transition:transform .15s}
+.class-card:active{transform:scale(.98)}
+.class-icon{width:46px;height:46px;border-radius:12px;background:var(--bg-warm);border:1px solid var(--border-light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.class-icon svg{color:var(--gold)}
+.class-info{flex:1;min-width:0}
+.class-code{font-size:12px;font-weight:600;color:var(--gold-dim);letter-spacing:1px;text-transform:uppercase}
+.class-card h4{font-family:'Playfair Display',serif;font-weight:500;font-size:16px;line-height:1.3;color:var(--navy);margin-top:4px}
+.class-arrow{color:var(--text-muted);flex-shrink:0;margin-top:14px}
+.video-page{height:100%;display:flex;flex-direction:column;background:var(--bg)}
+.video-topbar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--border-light);background:var(--bg);flex-shrink:0}
+.back-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;flex-shrink:0}
+.back-btn:active{background:var(--bg-off)}
+.video-topbar .vcode{font-size:11px;color:var(--gold-dim);font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.video-topbar .vname{font-size:14px;font-weight:500;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-frame{width:100%;aspect-ratio:16/9;background:#000;flex-shrink:0}
+.video-frame iframe{width:100%;height:100%;border:0}
+.video-details{flex:1;overflow-y:auto;padding:20px;padding-bottom:calc(20px + var(--safe-bottom))}
+.video-details h3{font-family:'Playfair Display',serif;font-weight:500;font-size:20px;color:var(--navy);line-height:1.3;margin-bottom:12px}
+.video-tip{padding:14px 16px;background:var(--bg-warm);border:1px solid var(--border-light);border-left:3px solid var(--gold);border-radius:8px;font-size:13px;color:var(--text-sec);line-height:1.6}
+.video-tip strong{color:var(--navy);font-weight:600}
+.livetv-inner{flex:1;background:#000;position:relative}
+.livetv-inner video{width:100%;height:100%;object-fit:contain}
+.hidden{display:none!important}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.fade-in{animation:fadeIn .25s ease}
+@media(min-width:768px){.landing-body{padding:40px 32px 60px}.mentee-box{max-width:420px}.tv-section{max-height:420px}.classes-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;padding:20px}.class-card{margin-bottom:0}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar" id="topbar" style="display:none">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+      <div style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="ISLT" class="topbar-logo"><div class="topbar-title">ISLT</div></div>
+    </div>
+    <div id="topbarRight"></div>
+  </header>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand"><img src="logo.png" alt="ISLT" class="logo-circle"><div class="brand-text"><div class="name">ISLT</div><div class="sub">Strategic Leadership</div></div></div>
+      <div class="sidebar-user" id="sidebarUser"></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" id="navClasses" onclick="goTo('classes')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>My Classes</button>
+      <button class="nav-item" id="navTV" onclick="goTo('livetv')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>Live TV</button>
+      <div class="nav-section-label">Courses</div>
+      <button class="nav-item" onclick="openClassFromNav(0)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>ISLT 640</button>
+      <button class="nav-item" onclick="openClassFromNav(1)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>ISLT 641</button>
+      <button class="nav-item" onclick="openClassFromNav(2)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>ISLT 642</button>
+      <button class="nav-item" onclick="openClassFromNav(3)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>ISLT 643</button>
+      <button class="nav-item" onclick="openClassFromNav(4)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>ISLT 644</button>
+    </div>
+    <div class="sidebar-footer">
+      <button class="nav-item logout" onclick="doLogout()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</button>
+    </div>
+  </nav>
+  <div class="content" id="contentArea">
+    <div id="viewKCLogin" class="kc-screen">
+      <img src="logo.png" alt="ISLT" class="kc-logo">
+      <h1>Institute of Strategic<br>Leadership Training</h1>
+      <p class="kc-sub">Sign in to access ISLT services</p>
+      <a class="kc-btn" id="kcBtn" href="#" onclick="doKCLogin(); return false;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Continue with KingsChat
+      </a>
+      <div class="kc-error" id="kcError"></div>
+      <div class="kc-footer">Powered by KingsChat</div>
+    </div>
+    <div id="viewLanding" class="hidden landing">
+      <div class="tv-section"><video id="tvPlayer" autoplay muted playsinline></video><div class="tv-live-badge"><span class="dot"></span> LIVE</div><div class="tv-overlay"><h3>ISLT Live Broadcast</h3><p>Institute of Strategic Leadership Training</p></div></div>
+      <div class="landing-body">
+        <div class="landing-logo-area"><img src="logo.png" alt="ISLT" class="landing-logo"><div class="landing-title" id="welcomeTitle">Welcome to ISLT</div><div class="landing-subtitle">Enter your Mentee Code to access classes</div></div>
+        <div class="mentee-box">
+          <label class="field-label" for="codeInput">Mentee Code</label>
+          <input id="codeInput" class="code-input" type="text" placeholder="e.g. ISLT2025XXX" autocapitalize="characters" autocomplete="off"/>
+          <button class="login-btn" id="loginBtn" onclick="doMenteeLogin()">Access My Classes</button>
+          <div class="login-error" id="loginError"></div>
+          <p class="login-help">Need help? Contact your ISLT mentor.</p>
+        </div>
+      </div>
+    </div>
+    <div id="viewClasses" class="hidden fade-in"><div class="page-header"><h2>My Classes</h2><div class="count">5 Courses — 2025/2026 Session</div></div><div class="classes-list" id="classesGrid"></div></div>
+    <div id="viewLiveTV" class="hidden" style="display:none;flex-direction:column;height:100%"><div class="page-header"><h2>Live Broadcast</h2><div class="count">ISLT Live TV</div></div><div class="livetv-inner"><video id="tvPlayerInner" autoplay playsinline style="width:100%;height:100%;object-fit:contain"></video><div class="tv-live-badge"><span class="dot"></span> LIVE</div></div></div>
+    <div id="viewVideo" class="hidden fade-in"></div>
+  </div>
+</div>
+<script>
+var HLS_URL="https://zkpywpmblbeg-hls-live.5centscdn.com/9346_push_6589_001/ab867eb29ce0f5a03fcd4d015ae0fdc2.sdp/playlist.m3u8";
+var CLASSES=[
+  {code:"ISLT 640",title:"Orchestrating and Synchronizing Ministry Activities Towards Achieving Set Goals and Objectives",fileId:"1v-Bc04wx7JijpkRkOGn_GPWE6vwJ6Tan"},
+  {code:"ISLT 641",title:"Developing Diplomatic, Informative Ministry Relationship",fileId:"1uPkfhAr8z6R8Zcol7h-NRGXzdXNmkRN3"},
+  {code:"ISLT 642",title:"Developing and Implementing a Lifelong Learning System in Any Given Assignment",fileId:"1cqlynsMOh9vsFm6blRF3NE7ajwzt6a7H"},
+  {code:"ISLT 643",title:"Overcoming Challenges and Resistance in Innovation",fileId:"1nkZg2c06BuTE-6Y0O5tV0AQk7FCop1jA"},
+  {code:"ISLT 644",title:"Leading Organizational Change Towards Increasing Performance Level Across Your Work Chain",fileId:"1nrGbB1Hzo2Q27mXomS6kZFM_gk7n3kaQ"}
+];
+const STUDENT_DB = {
+"117405ef036d2dfdeaeb87d921053ca8addc62d160d36511aacd62e0495bf63e":[
+"Pastor Martin Osifo"
+],
+"9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0":[
+"Pastor Semilore Oketunji"
+],
+"bcf773355993285c3ddc00ae2ac5ea908c1edd06a9d2b533d71d9a3649ba75eb":[
+"Dcns Shola Ulaeto"
+],
+"486c0d60b69a27f319b1efe513543b46ddf8fde9419fc53a13fcbb8817019483":[
+"Pastor Nigel Dara"
+],
+"cfbeacd54d9ff3f2c667619061c21679a10f3030f7b304fd44b179a11fad55f2":[
+"Pastor Bethel Nkem Nwaribe"
+],
+"a790cf1ab2b28cea41895f9a981acf294ee1308507bfe1cce9a2d279c5455076":[
+"Pastor Natasha Dara"
+],
+"33a7306e3b33b2dc0ba554f855f58113a7a121d9e7d3950ac2cb4e13a4175ef3":[
+"Pastor Eddie Moyo"
+],
+"4e0c4c8ed5d246f6c4beb06b86c0d7db1622a7e0cb78f4e7b41b2f336b6655d4":[
+"Pastor Wilson-Grace Okaka"
+],
+"03dc96d122c43d1fe65b087b482fcaf4557c3ec4ec6a3c62b4d575619be302ea":[
+"Dcn Jackson Nganga",
+"Pastor Modisana"
+],
+"2f4c508a43da6c970929f121e29d0bc07e53be351991ba9bf7fabe09bd6c8743":[
+"Pastor Ik Nwokem"
+],
+"7d7cbacc48378a0f60876323188e903794cb74a7a5bc13b553bdd89793ea241d":[
+"Sister Oluwatise Awodiya"
+],
+"e4522432eaf0ccb92351a0462c622bce41427eeaa980c9fd0dfe6951d39f29a4":[
+"Pastor Emmanuel Dingba",
+"Pastor Margaret Thage",
+"Pastor Pastor Osezele Oyakhilome Amahe"
+],
+"bba798ea6ddb610d6d8591074fdd0072097af1edea79924b8463d5cd597c8b1b":[
+"Brother Joshua Adewolu"
+],
+"1928fe40dd51fc965762ce82ae5555257148a7520fb850eafd0dc88b8ef632b0":[
+"Pastor Henry Babatunde Omodigbo"
+],
+"3438b92ac5122c4052cbd1fdd435e251a4f8a7d6e03ad52b162c4aacccc1929c":[
+"Sister Doreen Jessica Owase"
+],
+"de84ab6f31dbce6e1ea4f7a1f20ea0b54f99f9dd88c69bc13a1a67063762c0be":[],
+"94119829354dc116cc530362667e17b3c93129a7b53546df8a769f99fb96d453":[
+"Pastor Steez Mahlangu"
+],
+"dc51853fff91d1cfeeb59b088b3d12096700a9e5bdc8fd3810e0ba432109b1d1":[
+"Sister Iyanu Olugbenga"
+],
+"5214207194f2bedb8851fbd45e3cdf53a7a2901f0037e65aa1f58972fb76b870":[],
+"c65708000ceea1c52f92a955c01fd99405e99423f2a7f9233d8cc7ec4d2684b9":[],
+"338c87c5b6aac1985a8c0fadedf80ef050f0e0b8bcbcad365b9874cde6d2fb32":[
+"Pastor Tiffany Isesele"
+],
+"92b88c112e684b6e6a7306efa30469c070d32791bf153b99f8b32ac08bbfdc89":[],
+"88f498d3181bba07894aa817d48ab65b42a0e668ef9c091ffd4a18df9f33b084":[
+"Sister Sylvia Rich Emmanuels"
+],
+"cf0a9f8a1bb7752a3f91be218a235dfa2ed09981097d725973792caab6eb78e7":[
+"Pastor Ehinome Chukwujekwu"
+],
+"a89f837585c0c9a86aa1e7c85c038ef6e7cbdc97869dc08850567998e7af448b":[],
+"8f595a114c1b54bc3045ebad2c2db157314b3ce3c819d2e3820d1e8deec7f0bc":[],
+"ea71ad037ff4cbedde73a0ee4c3585d5df3fdafc7f979418543941b0179d1970":[
+"Pastor Samuel Emokpae"
+],
+"81a26163d0fffca71c2d90757bbaf6a5a1724c2c227ff68b4ec1787525425a8a":[
+"Pastor Zo\u00eb Adesina"
+],
+"7fd136abee18ab01e81b3cac778b8de2feca58bfb4ddd571e449a248558cfb7b":[],
+"82b169540af3b74f40db231798813881af8c8163a1f72198ec4ac28bd8b738a8":[
+"Pastor Martha Malisa Ilalu",
+"Pastor Strong Daniah"
+],
+"5544121493f470c96dcfc07a83061cefae2d5b358867838f64fd16d145859e6d":[
+"Pastor Sheyi Olowu Wealth",
+"Sister Christine Abraham"
+],
+"5093fe8eecd47d74127a949e1274f06fd6a0d7ab340b490c931efb4907eb2f29":[],
+"d22cc36e49260b7f4e078152bfeb66b0f551938ea2f984625852cf3f8b8ad8ae":[
+"Dcn Yinka Olawoye"
+],
+"4b3ffa5025762f290559f5d9a4969d4596e94fb9f330d8c70799034626ca9fe7":[
+"Dcns Kirsten Udofia"
+],
+"d76d3960b88ecfedf1a89209a66dd5bba4fa41d9d581716fd66ef6f6a96a112d":[
+"Pastor Isaac Musah"
+],
+"b15209a56aa32ad9822e96214dd05d289ec9f699fd8e9fc98227f9711fc07b6f":[],
+"15dcb663193cdc3205070203ee67987cb332b65c9a7521bb93cd89cdbe459acc":[
+"Pastor Temiloluwa Oketunji"
+],
+"50f8dd5a7ca4952491666567127b9d99fabb0ad3ea17c6c9ba977cb9ff747bcc":[
+"Pastor Olumuyiwa Matthew"
+],
+"1a796b35405b33bc90a1c9dcd3cbffb9d7d61f12674fe62d7a8adb74054a71f8":[
+"Pastor Pastor Austin Olumese"
+],
+"2d140b0c8226fc2cacb16090815ccc39237392ff7f3862dd1855b73a29919824":[
+"Pastor Ehi Olupitan",
+"Pastor Obinna Anidobi"
+],
+"bf931aa0252336ff81123ed91aba3b69faa25b2850f1559529e24264d08fc302":[],
+"e25361ccf3040ecded7e89faf4799a3385a98bedeff58f665f05808cc34e8c07":[
+"Pastor Kufre Nelson"
+],
+"e4bf624f61ef95dfc4d92e3608bae9a97dacf73c3a81a4d734f2172d21543b64":[
+"Pastor Augustine Olumese O."
+],
+"3cb5eeb51fb90f3b2586f293ed91b0aff852eb3edac02dc1f4fc524a702f1031":[],
+"b20469e6e31bfeafb55c4a0676c4fbb5510d4ec28bf33a3fcf270df548893649":[],
+"b0905a9cd2b7b98eb4419a4ffb193f649eceb306c6ee9862eca7008b39fa16e4":[
+"Dcns Patricia Amarachi Imeabasi Ekwere"
+],
+"853278385f8e85d53e40a0c2f1fc7c1b3a9ad558d6ed64f199dd498f27b5d218":[],
+"165d47c6487398eeed2d4ee00cb3b2b06f852b5143a300690cc80729a3353593":[
+"Pastor Sandra Oyakhilome Meduteni"
+],
+"22ee771e9c7bf72e3d666752eacc9fcd086c1c0c6242c0170987f290b4139f3d":[],
+"c6908ef5e567d65f0ee99be6fffd4bc86c89213346c6f8707e9f4a26c86373fb":[],
+"83610f530b1ea6ab703b9cb444a850f81a4a737424c1584b1edfec989d7a93a5":[
+"Pastor Perpetual Chiemeka"
+],
+"d2d2524ccd9e2da32e6f33b7b11a1903ddd8d96e05ec68ffd738ea427d72d04f":[],
+"49f6ccce6168a7558d0961227004e1d0f8195e03796ebc70e344d7b5544a2fee":[
+"Sister Rebecca Oghenefejiro Eguakhide",
+"Sister Peace Oparaji"
+],
+"a966f37758367cdef47ad2e2edb81cd4d42165be4c2c2022bab98d2597af5198":[],
+"d71976d96c18088dc618c5473b6ec7a1edf35f9bf9d43d8bddb81d57f99df41b":[
+"Pastor Famous Eineh",
+"Pastor Joe Ehigiator",
+"Pastor Winner Diete Spiff"
+],
+"fe3a687b8afbfac10bb30a70c0c9749a21c52f17526c452fa78d2110792bcce2":[
+"Sister Lohi Ehimegbe"
+],
+"00467ce6ff1bb622aabc9267403dd7dd04b66643aa583cf73486269261daa0e0":[
+"Pastor Ethan Chukwuemeka Lipenga"
+],
+"ae11b3b3a369bc857542609be1f95d514be1cac14a0f47389c8f8cd0c79f4838":[],
+"b0408b8ecca9a468656175f2a24543c6dddd2cc3018fe48f2639ceda50443e26":[],
+"8a425bfbcf6135375d833732c9e6f2b5af04f4e37e288ff8c479dfd84c35b443":[
+"Pastor Peter Odaba"
+],
+"074279aa83add46d7579b6b29b0c2aab48d457ea83eb20d030d740b36d1aa6ea":[],
+"21475ad3d77ffa0902d223516ca81a905674a1aca8777b5aaf4526715486fff2":[
+"Dcns Oluchi Ikeokwu"
+],
+"2bd5161e6dce67a812bb512a435329252e7f22345e7acdbd7e12cd7e70979492":[],
+"4185c2f3c7b222207e810f730c444a8c9b3164276a75e760c88bf003cad328c1":[],
+"2666d9cde82230ce68cb7d8ef45c547bd32b81f6314e7c869f9165e74c655c2e":[],
+"f1d1a31471af8f3a578d061dd82c8c4058ed4a6ca124b0bf55c17c60011d75fb":[],
+"c4019516a01192e7bd4f39cf4d1be4204ad2419f7937baff72252d2f31986805":[
+"Dcn Emeka Nnamani"
+],
+"8ddefdd04a7a310d349a32e0f8389be44a203404acbb2cf907c85f15bbe1b3ec":[
+"Pastor Siraji Wandulu",
+"Pastor Wanza Jared Temu",
+"Pastor Victory Amenkhienan"
+],
+"004720a7111fae8e7c273671a7ec30ec1cef15e22deef78228428f2aff5965b1":[],
+"3d2bb58b2460cdbbe6918a577ca126f62ba44194f1fa0eb26f2d4b276c526854":[
+"Pastor Enahoro Zedomi"
+],
+"20c5f8985c4ac0a50528f9528dbe570260c9269b8fb818f2f6a1a4487a7469fb":[
+"Brother Tadiwanashe Kamuzonde"
+],
+"1b50b60f9d22788254cc80cf02cd89d00bdaf319d71acee3dbcebb065e0aeb7f":[],
+"3d8421cdcd2b29c7bc5428f33f543b0a367daa5b02325438ff118094d5b6dd35":[
+"Pastor Isaac Musasizi Masembe",
+"Brother Timi Ojo"
+],
+"a738062b058679449e7f373f5798698bd25ecf705b2b4a44c744ab3f2d6b9003":[
+"Sister Sharon Frimpong"
+],
+"88844b540922f81070d88f7432e05a93adbd336473403e7274ca37b914a8154d":[
+"Pastor Ilunga Betty Agatha Temu"
+],
+"2ead240c4d1cf0da0538e54fbe13be95efc158962cfd80dd01a4d6539c187844":[
+"Brother Jason Ikeokwu"
+],
+"00428c1b17d2b78f4f4f584a966e2e959b5ce5bb7b3d7dd6f25b4f7453a7178d":[],
+"f7d3a4a80374072933b84e9f78fe719504e975ca0b59c95d4a3f680a4d0bf031":[
+"Sister Flourish Aduroja"
+],
+"1f74a4be75f9e12b1edf55d00ffd4ba447f7a84d6ff8b37585710b8771dc22ae":[],
+"1c984d0b50c10710f2291aeab1eec1dc9163e9c74a787a00a3dd9210434b1199":[
+"Brother Folatele Ojo"
+],
+"afc384e07a674512faa861ddf7dfb18cae1422dacd1eaac5e28bfd62771f1580":[
+"Pastor Emmanuel Chikodi. Iwuoha"
+],
+"2cd639f66a9ad33a50aa5ad2263d53d59e9f38e74ffb95a6118725105ce25167":[
+"Pastor Tiffany Isesele"
+],
+"dc69b1217d47054be6cf8275db5f148913fa8f62156d654646e0c3ebe38fbfe7":[
+"Dcns Vanessa Nosegbe",
+"Brother David Akinwolemiwa"
+],
+"41e61f941340ba7988e4939412ba93ebe3326a8203754a9df707793b910bd444":[
+"Pastor Stephen Ajobiewe"
+],
+"9ec2ffbc9db9ae0f61631abe466c87d8124985167c06447bd4262c83db838b88":[
+"Dcns Divine Ofori-Boadu"
+],
+"8c7ba058327b1c954b774d9bdd01a98f88daa7092e68aa7450cad7bd3c139bfd":[
+"Brother Obie Ilamina-Eremie"
+],
+"f90cdcfca43650ff0f4c08cbaa86b1b0a7a2cad77da682a02799a9a52197e825":[
+"Pastor Rebecca Allison-Adebayo"
+],
+"75f87f5f471bb4d78293492c5dc3c66c217d7a541939efd28e65b3041f9baef8":[],
+"6bf2ff3253bf4eb775127826b7ace995043c3eaa373a505fbf0c2f1f0053e658":[
+"Pastor Praise Boamah"
+],
+"6831e4b782e2e46ed3742e6be4ba27b4c88833158426bed5372220713cdfe927":[],
+"2ae12b11f83cad10b82564ec07a3c53a769ca0a0a6cff26853181dd592000237":[
+"Pastor Emmanuel Eze"
+],
+"a375ed3132cc2d67e73cbb24c0224c12b855b6e511105dcec635754adbad924e":[],
+"91336d06b06df69ebeab2a4d3cf7458819a33783e9dc93b0de025592b5825fb0":[
+"Pastor Justin Utah"
+],
+"744827025698f1eb6b6eb9e47d2e9a54fd584a0879ec33cf345d3a43bcf799d9":[],
+"36717a3af1e26b4738314e2a939f4df0c3d35f505fc87552fe36adcad0853de6":[],
+"2e2fca7e69639cfc1dc95d3ed5f97e1bb3873c65046aa0954cff4d6fc5b03b84":[
+"Pastor Ileepus Serah Meg Jones"
+],
+"9ba20c21f7e5b75e7c0692158c5e371a832d60ab1a1acbb38ab79c322291a5b8":[],
+"7b673be701c54a0a207a3ea96f6187e98b62d1885358e058a13a2830e5f9c141":[
+"Brother Stanley Onyebum"
+],
+"5749c70a8f983a6c5adb1834df330fa4e7b2a504f043a8398bbb7cf5dd50fe3b":[],
+"432927d10b361eeb44756fea0c2ccf328d7fc33154b7a5e44834d1533c2dc6cc":[
+"Pastor Ethel Moabelo",
+"Dcns Titilayo Oluremekun"
+],
+"fc0c2605b309c67e12314720b0a183a3959202e8d00f7a79792099697632ccdd":[],
+"0135f5b7eff45a12e14577587cd07f1c4c9659a478ec0c540e1606d37b860b19":[
+"Sister Blessing Obi-Omovoh"
+],
+"2c5084b3a8523929266eccb6de6791d846c6d22ecf4ad91cd79712ffbcdcc287":[
+"Sister Vivian Obi"
+],
+"9d8f84e2bfcd40e92cd2da04eeed6f0a03d1d36b6551e7f87b9d00a18f1c20c2":[
+"Pastor Ebehijie Momoh",
+"Pastor Bolanle Shokunbi"
+],
+"ef1baf23af26ff01a27ecdf061ed10d9baf2c3fdc07ead76d767a1e1230b0e19":[],
+"3d241585423a4891440829029409c5e8d249bfcd57bf49b143f0e18ee098ef94":[
+"Pastor Laura Gbadebo"
+],
+"518106d5042d5a54e104a025999ab47af35e320a7b50c675797689e6f1d166a7":[],
+"ee7c8048ce7971170a8095f86b45b3c07e03efe7794b07a1f37ab655d4a16021":[],
+"6ae1b9fb87882c896d13b30149f53a28063885d5bb4f63d6cff21554c2f0c3e6":[],
+"2929df7caa174d57ef309e9a8e1e81d828011f3d29192342e9af7037004ce0ff":[],
+"aeb84a4ec9a2ecabac76b55c73a382dc8cde33ddd8161fe987d91309c963336d":[
+"Dcn Tokoni Daworiye"
+],
+"b25cf79d238c69bffadfcbd42471a258f9cb9a24c1cc4e7032481b253e4c2fc8":[
+"Pastor Blossom Oseahume - Odigie"
+],
+"02c2c25e5f89fd2c4a76177fe8b616401dc2319c44efe5516ad610c4a7c1fed8":[],
+"fa0bb163a56831c77b3d084dc4e3ecbf4d0c70d66a115671cd3c022368c48f3c":[
+"Brother Oluwanifemi Victor Adisa"
+],
+"1cbc24351b141a06c0b098e1c94eb656437539ebb7a491f22c89164f5ab0006a":[],
+"1a03c431f99f364930d4af9785a2075958cdd05d9e26f85b7b304d0ba5912a3c":[
+"Pastor Onome Omoleme"
+],
+"407db29bae6d36071ad120089bbd5821f06deff6f296c25f8b79fa4c84306a7a":[],
+"d54136ec8cf9ac348a457fb500959bb33a317af257c75d0788ac4da09e279319":[],
+"a93262ceb380faeaf32963922c3c5397064d9149fd846a764d226439089af267":[
+"Sister Esther Ifeanyi-Nzete"
+],
+"ad5883934bbaaf72dc8433c6dad78535fd502835c2bd2fa452e1200cd06c9820":[],
+"1faff00d2a97c51c08afd6dc4f9474262e8536bd889e3bf34a22c72a96f190bb":[
+"Sister Peace Prosperity Emmanuels"
+],
+"1d2c21a3bc5643c48c718ee2b400e2aa598609407ca6e5855106fd63d6eb201d":[
+"Pastor Godlove Ngwa",
+"Sister Precious Amenkhienan"
+],
+"e30dff749075dc5c892fef525c24874706e90df4032778b539fae0054ba85572":[],
+"10ea5533ab25706f9290179064c48cfa3e22b7e47dd138fe5826319a024e6af3":[],
+"40177c2a9a1e12e533e6ce07554c4a3489cd5d3857e7c48a157f473bb2676c0f":[
+"Sister Ejemen Ebosele"
+],
+"2a9eba14dc8a46f6f11d9ef4a0fba48599bbba8bbef7f304c0b759385a1d71b0":[],
+"50daff8277a06eb2842b090fbd8bf6dcc7285aa86e52abd0bc79a356d29cc154":[],
+"08312dbb1184d5aa6fb56181bf55f5a196b5117921714213bf04870ac1d8b3a3":[],
+"b4c0193796b52c9aee8078ed83e9cb893e83dc2130d5082d6a9abea47a1eea6a":[
+"Pastor Maureen Olanrewaju"
+],
+"217647fc751e893743329915b155ee38f1e83075184caa13c495e1f528b37010":[],
+"6e43ac852e9767231caee27cdffbc29babeaa7559fa5188fad5b46740de4eb85":[],
+"f947089a529e046ba6b679ee5cebece2fd96382eea384c5698f03036323259bc":[
+"Sister Jessica Onubogu"
+],
+"7efaebd691be5a9c4c7f89ea4a6a53908a5ebac61613d7f56f353fb05ff3a8b0":[
+"Pastor Peniel .O. Ayodele",
+"Pastor Denis Emma Okware"
+],
+"a9af5b4d0ec5b18b848ba04117016dfa7bb31610b7e699ae87f6615a935f5cf9":[
+"Pastor Hlengiwe Moepe",
+"Sister Eromoise Amenkhienan"
+],
+"e983ddbb3acf06df9f2b8e9f8930e0b200d05dc73208e6803480ed2133e18cfe":[],
+"217e5b0920cb1c4cac886f6a6cad9e27824b8ec274e5f33a8163a75355557b6c":[
+"Pastor Juan Afonso",
+"Dcns Biodun Duze"
+],
+"1f7023117819bf399ad381c4055838f575f67339d4f12a61cb0fdf7c70a1d2c8":[
+"Pastor Gbolahan Oluyinka"
+],
+"4d812cce68c0b3683f62ace21e8900701b1d0ae25bf3633139b521bac585fa61":[
+"Pastor Ngozi Josephine Ejiogu",
+"Pastor Ebose Amenkhienan"
+],
+"9496c3b6e20245a8dacc7da9954c7fa9fa4d56ab51f06a4818c0beaa490d49ac":[],
+"edcb3a94a9eb4cd3912ffcfb36318c246a7f58b904d3657652b599ba6e1c81a0":[
+"Sister Grace Peter"
+],
+"f63b31a8f70431157e5ffd8728c6a666ed78d1fad87bcac2e2becfc51d025fca":[],
+"3b5d92a63b960601994e27f3ff3b7003f567f032595c22ccbc56cdb0719dd6bc":[
+"Pastor Oiseyomo Michael Isesele"
+],
+"830ab71c8d078e0d4586326b12849da5a84bdf3b6a4a5c09b7b38ccfe30be5b0":[
+"Pastor Chinyere Ndubuisi"
+],
+"24d0f882c23d87f727a1860843e53d1cfc43e212d5830ec5bc178b29edcf41ff":[],
+"0bfc1effbc479d6092a6aeda831c05201e0177af6c8650bb5357958b57663b65":[],
+"c25cbc7060b60cf314864618fd42a768bde3e21007fea8092687b8623fb2ff93":[
+"Pastor Dan Gotip"
+],
+"13393703aa8c1274e55cedc42015a62c864a9469f061dce84ea5f5dc64840924":[
+"Pastor Splendour  Agboarumi"
+],
+"3adb506f0809668b37e865d71456b43fad798b1a144ee9bedbe8ad9198bbc6b6":[
+"Pastor Alvin Oyakhilome"
+],
+"54a58d0edb63d4b4a6fa01f9ae99528228f524804874879236df649baae8b740":[
+"Pastor Juliet Ndagire",
+"Brother Josh Adesina"
+],
+"5033b8da995acb8e49a35312ef0b667516ecf1be4f10505663f37c1fd5802c66":[
+"Pastor Tecla Lens"
+],
+"87ce46dce6aed5c7ac9ff7d5e907ba2d4a5da24ede7d5ffeeaaf3cb110a8f73e":[
+"Pastor Ehis Esekhaigbe"
+],
+"6e333c1c75a56f793eec72effcdc084e07c79a774e14a1d9009fdddf8e7537e0":[],
+"743a7c21afa27304705627256418052edc413d4b30bf27f3d7776aa4b38452b6":[
+"Pastor Reggie Scot-Perry"
+],
+"6ba1f009b037351409093020ca24dea9d3b89ca67df0af0f1b3493b819ffae3a":[
+"Sister Sinmi Olujobi"
+],
+"c9c7edaffb9a98332df64e92cc753e285aeb1382905e888ae893986402e2276d":[
+"Brother Itumeleng Matshediso"
+],
+"d0a6355315225b51534cd3ce4391f2b15b9f308277d88ec999a62f2b12142979":[],
+"6d4f88745e10ae96c26713d7b8e64d08e60bd15677a8ec04fac907fb4eecd253":[
+"Pastor Samuel Zakka",
+"Pastor Danielle Cagnetta"
+],
+"d4e9056ae1f4045ddd8211b22025a0c93c84ffd08b987ef81d31218c2bce9cd4":[
+"Pastor Oliver Marizu Ijeri"
+],
+"3b8e896d7fa49964e69056eea6cda9f7452ac9ca79dcef6ed8704512ca574be1":[],
+"084a4977763b10759171828e955bbc988da51e03d37e00a0509ba7f89cff16f3":[
+"Pastor Julian Obode",
+"Sister Christine Abraham"
+],
+"12bbddb95d3e12dcd22d510a2b50d9a0134293c40a3c4c843f748d3c3fd85f30":[
+"Dcn Sunny Ihesiaba"
+],
+"ac7f61ea3c2d5f2cc0ebf4aa20059e9ca0db98a6726db9976da41f6a2d0840cf":[
+"Sister Ebun Regina Godwin-Bassey"
+],
+"c3394456631d2d7955f3e43c6de0fa0eb204e289580de24bb587e6949091d0bf":[
+"Sister Mayo Femi-Obalemo"
+],
+"8a3fec4e3b853a9ca3df71757b5b1a8a5880cfb9d52d1b7ab2107c2df3d3ac23":[
+"Pastor Gidudu Micheal",
+"Pastor Nkechi Nwosu"
+],
+"0e2a07d570fe4a9ec950865215acb3baae6496277a69e91fc291c2c35716123a":[
+"Sister Judith Omoh Ogbiko",
+"Pastor Keitumetse Tshwabi"
+],
+"a0cd6567b0a68cba47e4382a9044df86338971ea2ee94e96b790eb3b43413fad":[
+"Pastor Daniel Kusemererwa"
+],
+"5964f1fa7a13b940641db04f90a316823d12617ab2f8db18d8f294ab7fc0eceb":[
+"Pastor Francis Ebosele",
+"Pastor Chika Okechukwu"
+],
+"412a0daaf3374bba370730db40730e1ec4d4109f2058f18b1a6c78af7bc7162f":[
+"Pastor Seyi Adesina"
+],
+"0ee17b442f79ff0cf1647f81978c882958c61262c84275d4d139fb9145bdcb97":[
+"Pastor Kelechi Okpala"
+],
+"8dd4b6d93a6f9d32cbfd4f05be3d612a7a13da7d4a50d3d526b25817caaae2c8":[
+"Pastor Karen Ufedo Ukwo Ageli",
+"Pastor Oluyelu Olakitan Adetutu",
+"Pastor Omotolani Unuigbe",
+"Pastor Orighoye Alfred Edukugho",
+"Sister Osatohamwen Odigie",
+"Pastor Owase Theophikus",
+"Pastor Pastor Christian Wanajewa",
+"Pastor Pastor Cyril Guobadia",
+"Pastor Pastor Harriet Agape Mabirizi",
+"Pastor Pastor Joseph Billy Outeke",
+"Pastor Pat Ojeme",
+"Pastor Paul Udosen"
+],
+"44815a654ff6734ebc78dbeef760e5e6775ad77d39a8379ecc4317736b214d24":[
+"Pastor Yohana Ayuba"
+],
+"cef3ae6daa9ce3514563cebfe566acbbfee7585e319b0a14fe083e84f68bcd79":[
+"Pastor Solomon Okello"
+],
+"4773a6ebc4ac45cbd6b9cd8be57cd8391ca2eada9f5510c1fd36618c6b63f5ca":[
+"Pastor Bosede Dimowo"
+],
+"af68684a123fbeac37b5db47ee2ecea080fd0e19100021128744255d0ed374f5":[
+"Pastor Dr Amaka Adekoya"
+],
+"b70ed66155525ad640f7881f28f29de4b1665eebac3f61a3e36d4b8bd188ec6b":[
+"Pastor Gladwin Christian"
+],
+"bb41e38afd813387f31eee261915f3cff1eb68d3a1db8810d2891cbab46c9012":[
+"Pastor Francis Ocanya"
+],
+"f89740ec5fb1942c0f829879d95f7da26317bcac1c29a7752ae1e0c0b4548d86":[
+"Pastor Tebogo Elizabeth Monareng"
+],
+"cf24898e907301579e885f110158c01ed00e748f5f54d450ce87f1074b25c9d1":[
+"Pastor Winner Spiff"
+],
+"d86226a554117c1949f5f70fcb86ca9f9d6704ee2828402d5c0a150cf876681f":[
+"Pastor Blessing Alegwu"
+],
+"f51e72a8fe247cae3bd8e309ebb1153278ae40cb4f48c39e6bf653ced59dac62":[
+"Pastor Ude Jude Chigozie"
+],
+"3adc4ac37687663b71fadb1f7d63e6cfd94a52111ac4f628372be15b94852f7f":[
+"Pastor Vincent Uwechi"
+],
+"c2232e1d9eb6db85c05e891d04b4b709b4c37d47077920fa8c31633d9bc7f51a":[
+"Pastor Kayode Idowu",
+"Pastor Peace Chika Alex"
+],
+"9a47e38fcb837174d404051d7ee070d8464a897d882e3132974c64ad5bb9c11a":[
+"Pastor Okunola, Olusola Peter"
+],
+"6fe144f532b31a9c3904754899a35b94f750c3bfcaa1c34b70be6bf4e3e58b21":[
+"Pastor Judith Alufohai",
+"Pastor Pauline Atemkeng"
+],
+"02b1a4b80800fce5557878a2815cca55964dbb02ca835cc31b8cde320948fbd0":[
+"Pastor Nancy Benedict Kitab Kolli"
+],
+"04d02a7b776bf28b52580ee1b5be62e360a284596750fe1b07ba1d3cdeb8aec0":[
+"Pastor Mathias Womuzumbu"
+],
+"f78d74e6a1159b6be0f9b7d893ff5769a67b68b74c73779c9a433ed51738f407":[
+"Pastor Joy Johnson Ubuwere"
+],
+"e268ce9c549201992224c91e10b5542ed31b35e95b6a4c7edacf82dc0cdf9cfe":[
+"Pastor Khotso Phitsane",
+"Pastor Philip Ategeka Disney"
+],
+"ccec509b8f21a1ce19b0da799ca9d7cd7b2c735ffc75cfffe41b0791314c7392":[
+"Pastor Oluseyi Yomi -Adelodun",
+"Pastor Scholastica Ndoro"
+],
+"0d5749dc6ceaa319e3d9fc2b92d5f672e7f4bc521397889b3571127f013c38cb":[
+"Sister Nyenwe Fortune Chika"
+],
+"fb960ef43968d32fb816e224d44fc7eff24186315243d33ad3d322b982f9df33":[
+"Pastor Ike Nnoli"
+],
+"671011108311e3a29c3fbe325fb4933b8df8e9ff8fb21e36020e3e1546c2e93e":[
+"Pastor Francis Kessie"
+],
+"917fc2ad2d6803b78db335f771c55ccdd3829c0160fd40e39fb7cf061be1d394":[
+"Pastor Gbemi Grace Udosen"
+],
+"d7ee20c6a783c10894e344022b8a033a8a60443a7bfe642c2d5947cdbd025096":[
+"Pastor Nonyelum Abana"
+],
+"eb0850fb8bf88c5f747ad2d8eede3838607e8139b8e2974d012544a0cfe44cb3":[
+"Dcns Temitope Udiminue"
+],
+"60579909b020b3c54cc4706567c0e600fee49b0af524568f5ce277fbbb15aacd":[
+"Pastor Marvin Osaghae"
+],
+"62217e1d28d61199154ba6487980f094e8feb17c58bafd69984d95e3b3b54cf5":[
+"Pastor Ada Ann Conteh"
+],
+"925544214b803647958f0c62831fb929d088043dee0cb537f56bf6ef2a1cca1a":[
+"Sister Eva Oboh"
+],
+"587f4de41f5eb2637692078b5ba08bfc2d1f0cb9eb149d6186a2e4b4e6093732":[
+"Sister Omoruyi Eunice"
+],
+"396db2eec3f41038d8d349e67503b0a9148c5169ea6370413f83a25198cceb93":[
+"Pastor Ijeoma Eze"
+],
+"9e51c92f717675f935f383ae7f2865c7d4f231eec3a41b9b54ead5bac134de7b":[
+"Sister Olayinka Agunbiade"
+],
+"09e1e97f039edd52d0c71c90089d3fd9f28a9807c90b771ddac6f59ee2ae5966":[
+"Pastor Lawal Ifeoluwa"
+],
+"a37e65869209ad4879af5deaff41d2fa3fed8d204fbf2c8ac0a66b44d8891f06":[
+"Pastor Daniel Mwita"
+],
+"a99aafef474740db85b1813fac7bef4b1190dc01316cdb0f5963a5c9f6e2b378":[
+"Pastor Akpos Jane"
+],
+"5eb271ba3bcb54bf1df303361a1d238483bc12a25bb6f039415ec28556136a50":[
+"Brother Adekunle Adeleke"
+],
+"086495c8395dd82c89a35fcc8dd64110dae447d44c2a566da9bb8834ab396114":[
+"Pastor Shalom Adera Gidudu"
+],
+"2cce244cef1248435cdc5cc77b64593b98ce172286f364fdfc1838cd25384662":[
+"Pastor Belinda Amon Nakara",
+"Pastor Dudley Ehigie"
+],
+"2ef98f67e5bee6fba966f4257fcda0f9a6eb42bbd0bbff2a17db845a60acb405":[
+"Pastor Beatrice U.  Benson",
+"Pastor Dr Rudolf Smith"
+],
+"48b2a23c512fc361d37904a724915695477492013514a1e4872eae7f0f11b82e":[
+"Pastor Nkechi  Okafor",
+"Pastor Austin Ageli"
+],
+"6ecb9a9efb9ccab10c92ad529cec957a583e5acca3b0494194579d038bb918f7":[
+"Sister Erhire Adekunle"
+],
+"99492dc478a4be375f40eadf44951a4e9ce24196eba94908766cf86749245532":[
+"Pastor Ebele Uzodike"
+],
+"d5a86e09149086b2b5907407c319d1fd097d50a8848188c14e9943af16eb4189":[
+"Pastor Adebayo Adeniji"
+],
+"0c3c21cff0595608ae027ad3338dcfad05027f0c52f0abbb5cb5c602797c4f78":[
+"Pastor Brianna Keta"
+],
+"d3f04d0f167f9db2d6c27f5695faadf018d6e97bc4abd60e46bafc904afeb183":[
+"Sister Elizabeth Ilori"
+],
+"8b13e79efaae0088b5b6329aade32e5e63051f9bedcef92770c00bdb716cb456":[
+"Pastor Charity Okah",
+"Pastor Desola Oluwashina"
+],
+"24ffc838cc8c10d0ea56e036745570b00228c449f479933f9e6d3bfcb7d577cd":[
+"Pastor Carlex Ushe"
+],
+"5be45ab58381b8a1c93719ed73e5a42dc3fbbed9d0698442798c999ab3548184":[
+"Pastor Christian Akhuemokhan"
+],
+"0e81c2b3e22faedae8882245a25558bdb22be099c29bd71fd2674bd417f5a7b2":[
+"Sister Funke Osobase"
+],
+"c9ba0f596dbbf58157d9237296457ce69558e489f321f129c85962131a882491":[
+"Pastor Chidinma David"
+],
+"2cd3b5f2a0ca23263ebb843598687872eab538a38ace37e02402578c3c7854de":[
+"Pastor Chijioke Michael Jideamah"
+],
+"0fb9b2489b7ac478186a5f580d62b82b7b68b60f7cd9b465dfe382acb41b11a7":[
+"Pastor Christian Wanajewa"
+],
+"8c4f1f83d313cca5950fa1618be5eee871ad89625778d30dc21570032d368b1d":[
+"Pastor Chioma Ume"
+],
+"27e7da25ccd5e639fbbde9b9ddec724965300e2cbf2af701a2e3108ed19b9c29":[
+"Pastor Chinedu Obinwa"
+],
+"6a47a47cddb02e4a0d3066c5f67cad6cdec4327645a21e585ecb13565b2516f1":[
+"Pastor Bankole Idowu"
+],
+"ab61d4f7a973570bee7fc5bfd73e2d16ecf4260f30b1573bd93ba1bd2449d723":[
+"Pastor Carlton Oyakhilome"
+],
+"62e560c6e066800929c15604b588a2959cf093ec09bc76596d47013bdbd3e4eb":[
+"Pastor Abayomi Anifowoshe"
+],
+"925bf859a7be431784424a22fc607e72c006cb5bbc0a236098a2f90762ad85f3":[
+"Brother William Temisan"
+],
+"9eaeb69f065412e2457df4d60e3a2daab066bab0a54288fe18ef5b3667530576":[
+"Pastor Esther Miracle"
+],
+"708609c95a80f1baa203f7ab269ecb3cd084ff28aa044a24f7392d72ddf03481":[
+"Dcns Cece Kris-Fortune"
+],
+"39a87219219b007641b548887943646528fa9f6f353e8923d6dbaceb1f404d50":[
+"Pastor Alice Nganga"
+],
+"d92f6c8c0eb75e911a70c9bc5c6897df26489e6ee1cca561865e16dbfa2f3ed7":[
+"Sister Phoebe Babasola"
+],
+"2b7f39c97efe5a30ca0439df63af8e4cc5ec85e9a7f579ca58762dcfdaee1a3e":[
+"Pastor Adeola Adebayo"
+],
+"25da4d025f789201587771a3470483b0fcb4e2819e40509d65849b3f506b1137":[
+"Pastor Chudi Onyekwere"
+],
+"d130951b2a86ede1252e7ada1b096b3e379312e252af6683974cf31a609df041":[
+"Sister Ijeoma Prisca Kamalu"
+],
+"b8be5d0e358df3513828741468cff080c040690f41e087d616ba2b825343dce2":[
+"Pastor Bimpe Ola-Isola"
+],
+"0424c330437a5e2c942df39c4a5a13638e2f88e78247980aacc800deedc8eb98":[
+"Sister Evelyn Ogunmoyo"
+],
+"35312f133d50ff4ec2d39334f5bc9d92bb17580b77ce8758a788496d3ef82c2a":[
+"Pastor Deji Olubusi"
+],
+"c1a71b2fcebdd8cf4d65df0aac797ec2ad3c42686b5b5c069ee020d4c31fca34":[
+"Pastor Peter Oluokun"
+],
+"13b8f34f3e69728ee094d48608a34a5d2c589b8468b20fd5bc9589d90a7daeaf":[],
+"231525562b0f4f2ea53172c19b442e32af34212e4dd7ed378af6062ddbea9ccf":[
+"Brother Simeon Rich Emmanuels"
+],
+"93c0511d4e7232970e7be70b381b19bb8785340af51cfbf883800010b741fb6e":[
+"Dcns Happiness Udenenwu"
+]
+};
+
+function $(id){return document.getElementById(id)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(m){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[m]})}
+async function sha256(str){var buf=new TextEncoder().encode(str);var hash=await crypto.subtle.digest("SHA-256",buf);return Array.from(new Uint8Array(hash)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}
+function initHLS(el){if(!el)return;if(typeof Hls!=="undefined"&&Hls.isSupported()){var h=new Hls({enableWorker:true,lowLatencyMode:true});h.loadSource(HLS_URL);h.attachMedia(el);h.on(Hls.Events.MANIFEST_PARSED,function(){el.play().catch(function(){})});el._hls=h}else if(el.canPlayType("application/vnd.apple.mpegurl")){el.src=HLS_URL;el.play().catch(function(){})}}
+function destroyHLS(el){if(!el)return;if(el._hls){el._hls.destroy();el._hls=null}el.src=""}
+function toggleSidebar(){$("sidebar").classList.toggle("open");$("sidebarOverlay").classList.toggle("open")}
+function showView(id){["viewKCLogin","viewLanding","viewClasses","viewLiveTV","viewVideo"].forEach(function(v){var el=$(v);if(v===id){el.classList.remove("hidden");el.style.display=v==="viewLiveTV"?"flex":""}else{el.classList.add("hidden");el.style.display="none"}})}
+
+/* ===== KINGSCHAT LOGIN (full redirect, not popup) ===== */
+function doKCLogin(){
+  // Build the KingsChat auth URL and redirect the entire page
+  var callbackUrl = window.location.origin + "/.netlify/functions/kc-callback";
+  var authUrl = "https://accounts.kingsch.at/"
+    + "?client_id=com.kingschat"
+    + "&scopes=" + encodeURIComponent('["conference_calls"]')
+    + "&post_redirect=true"
+    + "&redirect_uri=" + encodeURIComponent(callbackUrl);
+  // Full page redirect — user authenticates on KingsChat,
+  // then KingsChat POSTs to our Netlify Function,
+  // which redirects back here with ?kc_done=1&kc_name=...
+  window.location.href = authUrl;
+}
+
+function enterLanding(){
+  var kcName = sessionStorage.getItem("kc_name") || "";
+  if(kcName){
+    $("welcomeTitle").textContent = "Welcome, " + kcName;
+  }
+  showView("viewLanding");
+  initHLS($("tvPlayer"));
+}
+
+async function doMenteeLogin(){
+  var input=$("codeInput"),err=$("loginError"),btn=$("loginBtn");
+  err.classList.remove("show");
+  var raw=input.value.trim().toUpperCase().replace(/\s+/g,"");
+  if(!raw){err.textContent="Please enter your Mentee Code.";err.classList.add("show");return}
+  btn.disabled=true;btn.textContent="Verifying...";
+  try{
+    var hash=await sha256(raw);
+    if(STUDENT_DB[hash]){
+      var names=STUDENT_DB[hash];
+      sessionStorage.setItem("islt_code",raw);
+      sessionStorage.setItem("islt_names",JSON.stringify(names));
+      enterDashboard(names);
+    }else{
+      err.textContent="That code didn't match our records. Please check and try again.";
+      err.classList.add("show");
+    }
+  }catch(e){err.textContent="An error occurred.";err.classList.add("show")}
+  finally{btn.disabled=false;btn.textContent="Access My Classes"}
+}
+
+function enterDashboard(names){
+  var name=names[0];
+  var initials=name.replace(/^(Pastor|Brother|Sister|Dcns?|Deacon)\s*/i,"").split(" ").map(function(w){return w[0]}).join("").slice(0,2).toUpperCase();
+  destroyHLS($("tvPlayer"));
+  $("topbar").style.display="flex";
+  $("topbarRight").innerHTML='<div class="topbar-avatar">'+escapeHtml(initials)+'</div>';
+  $("sidebarUser").innerHTML='<div class="avatar">'+escapeHtml(initials)+'</div><div><div class="uname">'+escapeHtml(name)+'</div><div class="urole">ISLT Mentee</div></div>';
+  renderClasses();
+  showView("viewClasses");
+}
+
+function doLogout(){
+  sessionStorage.clear();
+  $("topbar").style.display="none";
+  if($("sidebar").classList.contains("open"))toggleSidebar();
+  setTimeout(function(){destroyHLS($("tvPlayerInner"));showView("viewKCLogin")},200);
+}
+
+function goTo(view){
+  var isOpen=$("sidebar").classList.contains("open");
+  if(isOpen)toggleSidebar();
+  setTimeout(function(){
+    document.querySelectorAll(".nav-item").forEach(function(n){n.classList.remove("active")});
+    if(view==="classes"){$("navClasses").classList.add("active");showView("viewClasses");destroyHLS($("tvPlayerInner"))}
+    else if(view==="livetv"){$("navTV").classList.add("active");showView("viewLiveTV");initHLS($("tvPlayerInner"))}
+    $("contentArea").scrollTop=0;
+  },isOpen?180:0);
+}
+
+function renderClasses(){$("classesGrid").innerHTML=CLASSES.map(function(c,i){return'<button class="class-card" onclick="openClass('+i+')"><div class="class-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div><div class="class-info"><div class="class-code">'+escapeHtml(c.code)+'</div><h4>'+escapeHtml(c.title)+'</h4></div><div class="class-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></div></button>'}).join("")}
+function openClass(idx){var c=CLASSES[idx];$("viewVideo").innerHTML='<div class="video-page"><div class="video-topbar"><button class="back-btn" onclick="backToClasses()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><div style="flex:1;min-width:0"><div class="vcode">'+escapeHtml(c.code)+'</div><div class="vname">'+escapeHtml(c.title)+'</div></div></div><div class="video-frame"><iframe src="https://drive.google.com/file/d/'+c.fileId+'/preview" allow="autoplay;fullscreen;encrypted-media" allowfullscreen></iframe></div><div class="video-details"><h3>'+escapeHtml(c.title)+'</h3><div class="video-tip"><strong>Tip:</strong> Tap the fullscreen icon for the best experience.</div></div></div>';showView("viewVideo");$("contentArea").scrollTop=0}
+function openClassFromNav(idx){if($("sidebar").classList.contains("open"))toggleSidebar();setTimeout(function(){openClass(idx)},180)}
+function backToClasses(){$("viewVideo").innerHTML="";showView("viewClasses")}
+
+/* ===== INIT: Check URL params for KingsChat callback ===== */
+$("codeInput").addEventListener("keydown",function(e){if(e.key==="Enter")doMenteeLogin()});
+
+(function init(){
+  var params = new URLSearchParams(window.location.search);
+
+  // Check if returning from KingsChat auth (redirected by Netlify Function)
+  if(params.get("kc_done")==="1"){
+    var kcName = params.get("kc_name") || "";
+    sessionStorage.setItem("kc_done","1");
+    if(kcName) sessionStorage.setItem("kc_name", kcName);
+    // Clean URL without reloading
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+
+  // Check if there's a kc_error
+  if(params.get("kc_error")){
+    sessionStorage.removeItem("kc_done");
+    window.history.replaceState({}, "", window.location.pathname);
+    var errEl = $("kcError");
+    errEl.textContent = "KingsChat login failed. Please try again.";
+    errEl.classList.add("show");
+    showView("viewKCLogin");
+    return;
+  }
+
+  // Restore session
+  var kcDone = sessionStorage.getItem("kc_done");
+  var savedNames = sessionStorage.getItem("islt_names");
+
+  if(savedNames && kcDone){
+    try{enterDashboard(JSON.parse(savedNames));return}catch(e){}
+  }
+  if(kcDone){
+    enterLanding();
+    return;
+  }
+  showView("viewKCLogin");
+})();
+
+if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
